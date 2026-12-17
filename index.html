@@ -1,1 +1,135 @@
 
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baraban Bonus</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:linear-gradient(135deg,#10102b,#30205c);
+ color:white;font-family:Arial;text-align:center;
+ min-height:100vh;padding:25px 12px;
+}
+h1{color:#ffd700;font-size:30px}
+p{color:#ddd}
+.wheel-box{
+ width:min(88vw,350px);height:min(88vw,350px);
+ margin:35px auto 25px;position:relative;
+}
+canvas{
+ width:100%;height:100%;border-radius:50%;
+ border:8px solid #ffd700;
+ box-shadow:0 0 25px #ffd700;
+ transition:transform 5s cubic-bezier(.12,.75,.15,1);
+}
+.pointer{
+ position:absolute;top:-17px;left:50%;
+ transform:translateX(-50%);
+ width:0;height:0;
+ border-left:18px solid transparent;
+ border-right:18px solid transparent;
+ border-top:38px solid white;
+ z-index:2;
+}
+button{
+ background:linear-gradient(90deg,#ff9800,#ffdf00);
+ color:#222;border:0;border-radius:30px;
+ padding:17px 45px;font-size:20px;
+ font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.5}
+#result{
+ margin:25px auto;padding:18px;
+ background:#ffffff18;border-radius:15px;
+ font-size:22px;max-width:350px;
+}
+</style>
+</head>
+<body>
+<h1>🎡 BARABAN BONUS</h1>
+<p>Barabanni aylantiring va sovrin yuting!</p>
+
+<div class="wheel-box">
+ <div class="pointer"></div>
+ <canvas id="wheel" width="600" height="600"></canvas>
+</div>
+
+<button id="spin">🎯 AYLANTRISH</button>
+<div id="result">🎁 Omadingizni sinab ko‘ring!</div>
+
+<script>
+const prizes=[
+ "100 BALL","200 BALL","50 BALL","500 BALL",
+ "10 BALL","300 BALL","1000 BALL","OMAD"
+];
+const colors=[
+ "#e53935","#8e24aa","#3949ab","#00897b",
+ "#f9a825","#ef6c00","#43a047","#d81b60"
+];
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+const wheel=document.querySelector("canvas");
+const button=document.getElementById("spin");
+const result=document.getElementById("result");
+const slice=2*Math.PI/prizes.length;
+let spinning=false;
+let rotation=0;
+
+function draw(){
+ ctx.clearRect(0,0,600,600);
+ prizes.forEach((prize,i)=>{
+  const start=-Math.PI/2+i*slice;
+  const end=start+slice;
+  ctx.beginPath();
+  ctx.moveTo(300,300);
+  ctx.arc(300,300,285,start,end);
+  ctx.closePath();
+  ctx.fillStyle=colors[i];
+  ctx.fill();
+  ctx.strokeStyle="#fff";
+  ctx.lineWidth=4;
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(300,300);
+  ctx.rotate(start+slice/2);
+  ctx.fillStyle="white";
+  ctx.font="bold 25px Arial";
+  ctx.textAlign="right";
+  ctx.fillText(prize,260,9);
+  ctx.restore();
+ });
+ ctx.beginPath();
+ ctx.arc(300,300,48,0,Math.PI*2);
+ ctx.fillStyle="#ffd700";
+ ctx.fill();
+ ctx.strokeStyle="white";
+ ctx.lineWidth=5;
+ ctx.stroke();
+ ctx.fillStyle="#222";
+ ctx.font="bold 25px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("BONUS",300,308);
+}
+draw();
+
+button.addEventListener("click",()=>{
+ if(spinning)return;
+ spinning=true;
+ button.disabled=true;
+ result.textContent="🎡 Baraban aylanmoqda...";
+ const index=Math.floor(Math.random()*prizes.length);
+ const target=360*6-(index+0.5)*360/prizes.length;
+ rotation+=target;
+ wheel.style.transform=`rotate(${rotation}deg)`;
+ setTimeout(()=>{
+  result.textContent="🏆 Sizning yutug‘ingiz: "+prizes[index];
+  spinning=false;
+  button.disabled=false;
+ },5200);
+});
+</script>
+</body>
+</html>
+
